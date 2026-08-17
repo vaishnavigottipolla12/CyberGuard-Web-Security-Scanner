@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Security Scan Results</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+
+<!-- ============================= -->
+<!-- NAVBAR -->
+<!-- ============================= -->
+
+<nav class="navbar">
+
+    <div class="container">
+
+        <div class="logo">
+            🔐 Web Security Scanner
+        </div>
+
+        <div class="nav-links">
+
+            <a href="/">
+                Home
+            </a>
+
+            <a href="/dashboard">
+                Dashboard
+            </a>
+
+            <a href="/history">
+                History
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- ============================= -->
+<!-- MAIN CONTENT -->
+<!-- ============================= -->
+
+<div class="container">
+
+
+    <div class="content-box">
+
+        <h1>
+            🔍 Security Scan Results
+        </h1>
+
+
+        <!-- TARGET -->
+
+        <p>
+
+            <strong>
+                Target Website:
+            </strong>
+
+            {{ results.target }}
+
+        </p>
+
+
+        <!-- ============================= -->
+        <!-- SCORE -->
+        <!-- ============================= -->
+
+        <div class="dashboard-grid">
+
+
+            <div class="card">
+
+                <h3>
+                    Security Score
+                </h3>
+
+                <div class="number">
+
+                    {{ results.score }}/100
+
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>
+                    Risk Level
+                </h3>
+
+                <div class="number">
+
+                    {{ results.risk }}
+
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>
+                    HTTPS
+                </h3>
+
+                <div class="number">
+
+                    {% if results.https %}
+                        Enabled
+                    {% else %}
+                        Disabled
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>
+                    Findings
+                </h3>
+
+                <div class="number">
+
+                    {{ results.findings|length }}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- SECURITY HEADERS -->
+    <!-- ============================= -->
+
+    <div class="content-box">
+
+        <h2>
+            🛡️ Security Headers
+        </h2>
+
+
+        {% if results.headers %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Security Header
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for header, status in results.headers.items() %}
+
+                <tr>
+
+                    <td>
+                        {{ header }}
+                    </td>
+
+                    <td>
+
+                        {% if status == "Present" %}
+
+                            <span class="badge low">
+                                Present
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge high">
+                                Missing
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+            <p>
+                No security headers were checked.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- SECURITY FINDINGS -->
+    <!-- ============================= -->
+
+    <div class="content-box">
+
+        <h2>
+            ⚠️ Security Findings
+        </h2>
+
+
+        {% if results.findings %}
+
+
+            {% for finding in results.findings %}
+
+            <div class="finding">
+
+                <h3>
+                    {{ loop.index }}.
+                    {{ finding.issue }}
+                </h3>
+
+
+                <p>
+
+                    <strong>
+                        Severity:
+                    </strong>
+
+
+                    {% if finding.severity == "LOW" %}
+
+                        <span class="badge low">
+                            LOW
+                        </span>
+
+                    {% elif finding.severity == "MEDIUM" %}
+
+                        <span class="badge medium">
+                            MEDIUM
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge high">
+                            HIGH
+                        </span>
+
+                    {% endif %}
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                        Description:
+                    </strong>
+
+                    {{ finding.description }}
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                        💡 Recommendation:
+                    </strong>
+
+                    {{ finding.recommendation }}
+
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <p>
+                🎉 No security misconfigurations detected.
+            </p>
+
+        {% endif %}
+
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- PDF REPORT -->
+    <!-- ============================= -->
+
+    <div class="content-box">
+
+        <h2>
+            📄 Security Report
+        </h2>
+
+        <p>
+            Generate a PDF report containing
+            the complete security assessment.
+        </p>
+
+
+        <form
+            action="/generate-report"
+            method="POST"
+        >
+
+            <input
+                type="hidden"
+                name="url"
+                value="{{ results.target }}"
+            >
+
+
+            <button
+                type="submit"
+                class="button"
+            >
+
+                📄 Generate PDF Report
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- NAVIGATION -->
+    <!-- ============================= -->
+
+    <div class="content-box">
+
+        <a href="/"
+           class="button">
+
+            🔍 Scan Another Website
+
+        </a>
+
+
+        <a href="/dashboard"
+           class="button">
+
+            📊 Dashboard
+
+        </a>
+
+
+        <a href="/history"
+           class="button">
+
+            📋 Scan History
+
+        </a>
+
+    </div>
+
+
+</div>
+
+
+<!-- ============================= -->
+<!-- FOOTER -->
+<!-- ============================= -->
+
+<footer class="footer">
+
+    <p>
+        Web Security Misconfiguration Detector
+    </p>
+
+</footer>
+
+
+</body>
+
+</html>

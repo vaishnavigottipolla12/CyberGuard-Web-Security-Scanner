@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Scan History | CyberGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+
+    <div class="nav-container">
+
+        <a href="/" class="logo">
+
+            <span class="logo-icon">
+                🛡️
+            </span>
+
+            CyberGuard
+
+        </a>
+
+
+        <div class="nav-links">
+
+            <a href="/">
+                Home
+            </a>
+
+            <a href="/dashboard">
+                Dashboard
+            </a>
+
+            <a href="/history">
+                History
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+
+<!-- ================= MAIN ================= -->
+
+<div class="container">
+
+
+    <div class="page-header">
+
+        <h1>
+            📋 Scan History
+        </h1>
+
+        <p>
+            Previously performed security assessments.
+        </p>
+
+    </div>
+
+
+
+    <div class="content-box">
+
+
+        {% if scans %}
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            ID
+                        </th>
+
+                        <th>
+                            Target
+                        </th>
+
+                        <th>
+                            Security Score
+                        </th>
+
+                        <th>
+                            Risk
+                        </th>
+
+                        <th>
+                            HTTPS
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for scan in scans %}
+
+                    <tr>
+
+                        <td>
+                            {{ scan[0] }}
+                        </td>
+
+                        <td>
+                            {{ scan[1] }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ scan[2] }}/100
+                            </strong>
+                        </td>
+
+                        <td>
+
+                            {% if scan[3] == "LOW" %}
+
+                                <span class="status status-success">
+                                    LOW
+                                </span>
+
+                            {% elif scan[3] == "MEDIUM" %}
+
+                                <span class="status status-warning">
+                                    MEDIUM
+                                </span>
+
+                            {% else %}
+
+                                <span class="status status-danger">
+                                    HIGH
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if scan[4] == "Enabled" %}
+
+                                <span class="status status-success">
+                                    ✓ Enabled
+                                </span>
+
+                            {% else %}
+
+                                <span class="status status-danger">
+                                    ✕ Disabled
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ scan[5] }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% else %}
+
+
+            <div style="text-align: center; padding: 40px;">
+
+                <div style="font-size: 45px;">
+                    📭
+                </div>
+
+                <h2>
+                    No Scan History
+                </h2>
+
+                <p style="
+                    color: #64748b;
+                    margin: 10px 0 20px;
+                ">
+
+                    Perform your first security scan
+                    to see results here.
+
+                </p>
+
+
+                <a href="/"
+                   class="button">
+
+                    🔍 Start First Scan
+
+                </a>
+
+            </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+</div>
+
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer">
+
+    <p>
+
+        🛡️ <strong>CyberGuard</strong>
+        — Web Security Misconfiguration Detector
+
+    </p>
+
+</footer>
+
+
+</body>
+
+</html>
